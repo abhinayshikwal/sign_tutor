@@ -124,8 +124,16 @@ def process(frame):
     return av.VideoFrame.from_ndarray(img, format="bgr24")
 
 
+ice = [{"urls": ["stun:stun.l.google.com:19302"]}]
+try:  # optional TURN server, set in Streamlit Cloud "Secrets"
+    ice.append({"urls": [st.secrets["TURN_URL"]], "username": st.secrets["TURN_USER"],
+                "credential": st.secrets["TURN_PASS"]})
+except Exception:
+    pass
+
 with left:
     ctx = webrtc_streamer(key="tutor", video_frame_callback=process,
+                          rtc_configuration={"iceServers": ice},
                           media_stream_constraints={"video": True, "audio": False},
                           async_processing=True)
 
